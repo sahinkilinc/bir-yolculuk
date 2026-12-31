@@ -219,8 +219,27 @@ export function mountLetterStage(root, {
       }
     }
 
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const s = Math.floor(sec);
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+
     function advanceLine() {
       if (mode === 'done') return;
+      if (mode === 'voice' && voiceEl && voiceEl.duration > 0 && isFinite(voiceEl.duration)) {
+        const nextIdx = active + 1;
+        if (nextIdx >= lines.length) {
+          finishStage();
+          return;
+        }
+        voiceEl.currentTime = lineBounds[nextIdx].start * voiceEl.duration;
+        active = nextIdx;
+        partial = 0;
+        updateClasses();
+        maybeShowCue(active);
+        return;
+      }
       active++;
       partial = 0;
       if (active >= lines.length) {
@@ -245,6 +264,7 @@ export function mountLetterStage(root, {
       if (mode === 'voice' && voiceEl && voiceEl.duration > 0 && isFinite(voiceEl.duration)) {
         const frac = Math.min(1, voiceEl.currentTime / voiceEl.duration);
         engine.setLetterReveal(frac);
+        modePill.textContent = `Dinleniyor · ${formatTime(voiceEl.currentTime)} / ${formatTime(voiceEl.duration)}`;
         let idx = lineBounds.findIndex((b) => frac < b.end);
         if (idx === -1) idx = lines.length - 1;
         if (idx !== active) {
@@ -255,6 +275,20 @@ export function mountLetterStage(root, {
         }
       }
     }
+
+    // Allow tapping any line in voice mode to seek right to it
+    spans.forEach((sp, i) => {
+      sp.addEventListener('click', (e) => {
+        if (mode === 'voice' && voiceEl && voiceEl.duration > 0 && isFinite(voiceEl.duration)) {
+          e.stopPropagation();
+          voiceEl.currentTime = lineBounds[i].start * voiceEl.duration;
+          active = i;
+          partial = 0;
+          updateClasses();
+          maybeShowCue(active);
+        }
+      });
+    });
 
     scrollEl.addEventListener('click', () => {
       if (mode === 'tap' && !paused) advanceLine();
