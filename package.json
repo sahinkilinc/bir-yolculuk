@@ -1,0 +1,22 @@
+{
+  "name": "nomkun-ekspresi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host --https",
+    "encrypt": "node scripts/encrypt.mjs",
+    "qr": "node scripts/make-qr.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.12.7",
+    "three": "0.169.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "^1.2.0",
+    "qrcode": "^1.5.4",
+    "vite": "^6.2.0"
+  }
+}
